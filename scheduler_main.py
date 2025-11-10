@@ -206,13 +206,41 @@ class ProcessSchedulerSimulator:
         with open(filename, 'r') as f:
             reader = csv.DictReader(f)
             for row in reader:
+                # Handle different column name formats
+                pid = int(row.get('Pid') or row.get('PID'))
+                
+                # Arrival time variations
+                arrival_time = int(row.get('Arrival_Time') or 
+                                 row.get('Arrival Time') or 
+                                 row.get('ArrivalTime'))
+                
+                # Total CPU time variations
+                total_cpu_time = int(row.get('Total_CPU_Time') or 
+                                   row.get('Total CPU Time') or 
+                                   row.get('TotalCPUTime'))
+                
+                # I/O Period variations (frequency)
+                io_period = int(row.get('IO_Period') or 
+                              row.get('I/O_Period') or 
+                              row.get('I/O Period') or 
+                              row.get('I/O Frequency') or 
+                              row.get('IO_Frequency') or '0')
+                
+                # I/O Duration variations
+                io_duration = int(row.get('IO_Duration') or 
+                                row.get('I/O_Duration') or 
+                                row.get('I/O Duration') or '0')
+                
+                # Priority (optional, default to pid if not present)
+                priority = int(row.get('Priority') or pid)
+                
                 pcb = PCB(
-                    pid=int(row['Pid']),
-                    arrival_time=int(row['Arrival_Time']),
-                    total_cpu_time=int(row['Total_CPU_Time']),
-                    io_period=int(row['IO_Period']),
-                    io_duration=int(row['IO_Duration']),
-                    priority=int(row['Priority'])
+                    pid=pid,
+                    arrival_time=arrival_time,
+                    total_cpu_time=total_cpu_time,
+                    io_period=io_period,
+                    io_duration=io_duration,
+                    priority=priority
                 )
                 self.processes.append(pcb)
         
@@ -384,7 +412,7 @@ class ProcessSchedulerSimulator:
 def main():
     """Main entry point"""
     if len(sys.argv) < 3:
-        print("Usage: python scheduler.py <input_file> <scheduler_type> [output_file]")
+        print("Usage: python scheduler_main.py <input_file> <scheduler_type> [output_file]")
         print("Scheduler types: fcfs, rr, priority, mlfq")
         sys.exit(1)
     
